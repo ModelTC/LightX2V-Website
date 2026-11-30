@@ -1,5 +1,5 @@
 // User upload order: second attachment first, then first attachment.
-const BACKGROUND_VIDEOS = ['home-film-02.mp4','home-film-04.mp4','home-film-01.mp4'];
+const BACKGROUND_VIDEOS = ['home-film-02-web.mp4','home-film-04-web.mp4','home-film-01-web.mp4'];
 const stage=document.querySelector('.inference-stage');
 const triggers=[...stage.querySelectorAll('.code-trigger')];
 function closeOthers(except){for(const b of triggers){if(b===except)continue;b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}}
@@ -10,7 +10,7 @@ const video=stage.querySelector('.stage-video'),toggle=stage.querySelector('.bac
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let manuallyPaused=false,explicitPlay=false,visible=true,active=0,request=0,scrubbing=false;
 const videos=BACKGROUND_VIDEOS.map((src,i)=>{
- const v=i===0?video:video.cloneNode(false);v.loop=false;v.muted=true;v.playsInline=true;v.preload=i===0?'auto':'metadata';v.src=new URL(src,location.origin+'/').href;
+ const v=i===0?video:video.cloneNode(false);v.loop=false;v.muted=true;v.playsInline=true;v.preload=i===0?'auto':'none';v.dataset.src=new URL(src,location.origin+'/').href;if(i===0)v.src=v.dataset.src;else v.removeAttribute('src');
  v.classList.toggle('is-active',i===0);if(i>0){v.removeAttribute('poster');stage.insertBefore(v,video.nextSibling)}
  v.addEventListener('ended',()=>{if(active===i&&!manuallyPaused&&!scrubbing)switchFilm((i+1)%BACKGROUND_VIDEOS.length)});
  v.addEventListener('play',()=>{if(active===i)setToggle(true)});
@@ -38,7 +38,7 @@ const filmStatus=document.createElement('span');filmStatus.className='film-statu
 function clearLoad(){clearTimeout(loadTimer);stage.removeAttribute('aria-busy');filmStatus.textContent=''}
 function switchFilm(index){
  ++request;clearLoad();scrubbing=false;const previous=videos[active],next=videos[index];
- active=index;previous.pause();next.preload='auto';
+ active=index;previous.pause();next.preload='auto';if(!next.getAttribute('src'))next.src=next.dataset.src;
  videos.forEach((v,i)=>v.classList.toggle('is-active',i===active));
  filmButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
  if(next.readyState>=1)next.currentTime=0;
