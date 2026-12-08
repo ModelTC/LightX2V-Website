@@ -1,5 +1,6 @@
 // User upload order: second attachment first, then first attachment.
-const BACKGROUND_VIDEOS = ['home-film-02-stream.mp4','home-film-04-stream.mp4','home-film-01-stream.mp4'];
+const mobileMedia=matchMedia('(max-width:700px)').matches||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
+const BACKGROUND_VIDEOS = ['home-film-02-stream.mp4','home-film-04-stream.mp4','home-film-01-stream.mp4'].map(src=>mobileMedia?src.replace('.mp4','-mobile.mp4'):src);
 const stage=document.querySelector('.inference-stage');
 const triggers=[...stage.querySelectorAll('.code-trigger')];
 function closeOthers(except){for(const b of triggers){if(b===except)continue;b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}}

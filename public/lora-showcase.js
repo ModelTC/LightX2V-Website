@@ -1,6 +1,8 @@
 (()=>{
 const root=document.querySelector('.lora-showcase');if(!root)return;
 const en=document.documentElement.lang.startsWith('en');
+const mobileMedia=matchMedia('(max-width:700px)').matches||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
+const mediaSource=clip=>'/showcase-'+clip+'-web'+(mobileMedia?'-mobile':'')+'.mp4';
 const models=[
  ['MiniMax H3',en?'VIDEO':'视频生成','T2V / FL2V / REF2V'],
  ['Qwen Image',en?'IMAGE':'图像创作',en?'Image generation and editing':'图像生成与编辑'],
@@ -9,7 +11,7 @@ const models=[
 ];
 const tabs=root.querySelector('.showcase-tabs'),video=root.querySelector('video'),empty=root.querySelector('.showcase-empty');
 const image=root.querySelector('.showcase-image');image.src='/showcase-qwen-image.png';image.alt=en?'Qwen Image example: overhead workspace and illustrated object diagram':'Qwen Image 作品：俯拍工作空间与物件图解';image.loading='lazy';
-video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');video.preload='none';video.src='/showcase-minimax-h3-v2-web.mp4';video.poster='/showcase-minimax-h3-v2.jpg';
+video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');video.preload='none';video.src=mediaSource('minimax-h3-v2');video.poster='/showcase-minimax-h3-v2.jpg';
 // Viewport buffering and playback are managed together by showcase-media.js.
 video.addEventListener('error',()=>{if(!video.hidden){empty.hidden=false;empty.querySelector('small').textContent=en?'Video unavailable. Please reload to retry.':'视频暂时无法加载，请刷新重试。'}});
 
@@ -18,7 +20,7 @@ const t=(zh,enText)=>en?enText:zh;
 let h3Case='FL2V';
 const h3Clips={T2V:'minimax-t2v',FL2V:'minimax-h3-v2',REF2V:'minimax-ref2v-v2'};
 function loadClip(clip){
- const src='/showcase-'+clip+'-web.mp4';
+ const src=mediaSource(clip);
  if(video.getAttribute('src')===src)return;
  video.pause();empty.hidden=true;video.src=src;video.poster='/showcase-'+clip+'.jpg';video.muted=true;video.defaultMuted=true;video.load();
 }
