@@ -27,3 +27,19 @@
 }
 
 .eco-track button{padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer;text-align:left}.eco-track button:hover,.eco-track button:focus-visible,.eco-track button:active{filter:grayscale(1)}.eco-track button[aria-pressed="true"]{filter:grayscale(0);opacity:1}
+
+/* Touch and reduced-motion visitors keep two compact, swipeable ribbons. */
+@media (max-width:650px), (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce){
+ .eco-wall .eco-window,.eco-wall .eco-window:focus-within{overflow-x:auto;overflow-y:hidden;mask:none;-webkit-mask:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+ .eco-wall .eco-track{width:max-content;min-width:100%;animation:none;transform:none}
+ .eco-wall .eco-track>div{width:auto;min-width:max-content;flex-wrap:nowrap;justify-content:flex-start;gap:28px;padding:4px 8px}
+ .eco-wall .eco-track>div[aria-hidden]{display:none}
+ .eco-wall .eco-track button{min-height:52px;padding:8px 10px;border-radius:10px;font-size:19px}
+ .eco-wall .eco-track img{width:32px;height:32px}
+ .eco-wall #eco-toggle{display:none}
+ .eco-wall .eco-line+.eco-line{margin-top:16px}
+ .eco-wall .eco-window{scrollbar-width:thin;scrollbar-color:#9bcfd1 transparent}
+ .eco-wall .eco-window::-webkit-scrollbar{display:block;height:3px}
+ .eco-wall .eco-window::-webkit-scrollbar-thumb{background:#9bcfd1;border-radius:2px}
+ .eco-wall .eco-track button[aria-pressed="true"]{background:#e0f3f3;box-shadow:inset 0 0 0 1px #80cbd0;filter:grayscale(0);opacity:1}
+}
