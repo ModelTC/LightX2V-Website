@@ -12,14 +12,14 @@ const colors=projects.map((_,i)=>new T.Color(i<palette.length?palette[i]:new T.C
 const months=[...new Set(rows.map(r=>r[1].slice(0,7)))].sort().reverse(),layers=months.map(()=>[]);
 rows.forEach((r,i)=>layers[months.indexOf(r[1].slice(0,7))].push(i));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));sky.append(renderer.domElement);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1:1.5));sky.append(renderer.domElement);
 const scene=new T.Scene();scene.fog=new T.FogExp2('#03060c',.005);
 const camera=new T.PerspectiveCamera(65,1,.1,1600),controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.enableZoom=false;controls.enablePan=true;controls.mouseButtons.LEFT=T.MOUSE.ROTATE;controls.mouseButtons.RIGHT=T.MOUSE.PAN;controls.minPolarAngle=.02;controls.maxPolarAngle=Math.PI-.02;
 scene.add(new T.AmbientLight('#dceaff',.9));const light=new T.PointLight('#e9fbff',650,220,1.5);scene.add(light);
 const material=new T.MeshStandardMaterial({roughness:.55,metalness:.25,emissive:'#263238',emissiveIntensity:.22});
 const blockShape=new T.Shape();blockShape.moveTo(-.45,-.45);blockShape.lineTo(.45,-.45);blockShape.lineTo(.45,.45);blockShape.lineTo(-.45,.45);blockShape.closePath();
-const blockGeometry=new T.ExtrudeGeometry(blockShape,{depth:.9,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2,steps:1,curveSegments:1});blockGeometry.translate(0,0,-.45);
+const blockGeometry=new T.ExtrudeGeometry(blockShape,{depth:.9,bevelEnabled:innerWidth>=700,bevelThickness:.05,bevelSize:.05,bevelSegments:2,steps:1,curveSegments:1});blockGeometry.translate(0,0,-.45);
 const pillars=new T.InstancedMesh(blockGeometry,material,rows.length);scene.add(pillars);
 // A sparse, non-interactive depth layer; commit pillars remain the visual focus.
 const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
@@ -175,7 +175,7 @@ function setCamera(){camera.up.set(Math.sin(roll),Math.cos(roll),0);camera.posit
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<700?78:65;camera.updateProjectionMatrix();resizeStars()}
 resize();setCamera();addEventListener('resize',resize);
 function stop(){intro=0;playing=false;$('#play').textContent='穿行提交历史';$('#play').setAttribute('aria-pressed','false')}
-function seekLayer(l){overview=false;clearEnding();annualKey='';stop();hover=-1;target=T.MathUtils.clamp(l,0,months.length-1);if(reduced.matches){position=target;setCamera()}interaction=false;selected=-1;$('#detail').replaceChildren();live.hidden=true;paint()}
+function seekLayer(l){const changed=overview||hover>=0||selected>=0;overview=false;clearEnding();stop();hover=-1;target=T.MathUtils.clamp(l,0,months.length-1);interaction=false;selected=-1;if($('#detail').childNodes.length)$('#detail').replaceChildren();if(changed){annualKey='';live.hidden=true;paint()}}
 function selectProject(name){filter=name;$('#project-select').value=name;paint();const id=rows.findLastIndex((r,i)=>project(r)===name&&(!query||authorMatches(i,query)));if(id>=0)seekLayer(layerOf[id])}
 const selector=$('#project-select');selector.replaceChildren(new Option('全部项目',''));projects.forEach(p=>selector.add(new Option(p,p)));selector.onchange=()=>{filter=selector.value;paint();if(filter)selectProject(filter)};
 $('#reset').textContent='隧道入口';$('#reset').onclick=()=>{filter='';query='';$('#search').value='';selector.value='';seekLayer(0);overview=true;annualKey=''};
@@ -248,9 +248,9 @@ function updateAnnual(year){
 const p=new T.Vector3();let intro=reduced.matches?0:1;
 if(intro){position=target=months.length-1;roll=-.7;setCamera()}
 renderer.setAnimationLoop(now=>{const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(document.hidden)return;
- if(playing){if(reduced.matches){hold-=dt;if(hold<=0){target=Math.min(months.length-1,target+12);hold=3}}else if(hold>0)hold-=dt;else target=Math.min(months.length-1,target+dt*3.5);if(target>=months.length-1){stop();completed=true}}
+ if(playing){target=Math.min(months.length-1,target+dt*1.5);if(target>=months.length-1){stop();completed=true}}
  if(intro>0){intro=Math.max(0,intro-dt/2.6);const progress=1-intro,eased=1-Math.pow(1-progress,3);position=target=(months.length-1)*(1-eased);roll=-.7*(1-eased);setCamera()}
- else if(!interaction){const before=position;position=reduced.matches?target:T.MathUtils.lerp(position,target,1-Math.exp(-dt*5));if(!reduced.matches)roll+=(position-before)*.035+(playing?dt*.045:0);setCamera()}else controls.update();
+ else if(!interaction){const before=position;position=T.MathUtils.lerp(position,target,1-Math.exp(-dt*6));if(!reduced.matches)roll+=(position-before)*.035+(playing?dt*.045:0);setCamera()}else controls.update();
 
  light.position.copy(camera.position);const l=Math.round(position);range.value=playing||intro>0?l:Math.round(target);zoom.value=position/(months.length-1)*1000;$('#date').textContent=overview?'全部历史':months[l].slice(0,4);
  if(completed&&Math.abs(position-(months.length-1))<.15)invitation.hidden=false;
