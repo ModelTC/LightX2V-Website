@@ -10,7 +10,7 @@ const models=[
 const tabs=root.querySelector('.showcase-tabs'),video=root.querySelector('video'),empty=root.querySelector('.showcase-empty');
 const image=root.querySelector('.showcase-image');image.src='/showcase-qwen-image.png';image.alt=en?'Qwen Image example: overhead workspace and illustrated object diagram':'Qwen Image 作品：俯拍工作空间与物件图解';image.loading='lazy';
 video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');video.preload='none';video.src='/showcase-minimax-h3-v2-web.mp4';video.poster='/showcase-minimax-h3-v2.jpg';
-const mediaObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){video.preload='metadata';mediaObserver.disconnect();}},{rootMargin:'200px'});mediaObserver.observe(root);
+// Viewport buffering and playback are managed together by showcase-media.js.
 video.addEventListener('error',()=>{if(!video.hidden){empty.hidden=false;empty.querySelector('small').textContent=en?'Video unavailable. Please reload to retry.':'视频暂时无法加载，请刷新重试。'}});
 
 const repo='https://github.com/ModelTC/LightX2V';
