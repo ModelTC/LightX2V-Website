@@ -135,8 +135,8 @@ const live=document.createElement('div');live.className='tunnel-live';live.hidde
 const range=$('#timeline');range.min=0;range.max=months.length-1;range.value=0;range.setAttribute('aria-label','时间隧道位置');
 $('#year-ticks').replaceChildren();for(let i=0;i<months.length;i++){if(i===0||months[i].slice(0,4)!==months[i-1].slice(0,4)){const s=document.createElement('span');s.textContent=months[i].slice(0,4);s.style.left=i/(months.length-1)*100+'%';$('#year-ticks').append(s)}}
 let overview=true,completed=false;
-const invitation=document.createElement('div');invitation.className='tunnel-invitation';invitation.hidden=true;invitation.innerHTML='<h2>期待你的加入</h2><p>下一段开源故事，与你一起创造。</p><a href="/#community">加入社区 ↗</a>';sky.append(invitation);
-function clearEnding(){completed=false;invitation.hidden=true}
+const invitation=document.createElement('div');invitation.className='tunnel-invitation';invitation.hidden=true;invitation.innerHTML='<h2>JOIN US</h2><p>下一段开源故事，与你一起创造。</p><a href="/#community">加入社区 ↗</a>';sky.append(invitation);
+function clearEnding(){if(completed)annualKey='';completed=false;invitation.hidden=true}
 let position=0,target=0,playing=false,selected=-1,hover=-1,filter='',query='',last=0,hold=0,lastLayer=-1,lastTone=0,enabled=localStorage.getItem('history-sound')!=='off',audio,dragStart=null,interaction=false;
 const normal=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s._-]+/g,'');
 const authorTerms=rows.map(r=>[r[2],...(aliases[r[2]]||[])].map(normal));
@@ -175,7 +175,7 @@ function setCamera(){camera.up.set(Math.sin(roll),Math.cos(roll),0);camera.posit
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<700?78:65;camera.updateProjectionMatrix();resizeStars()}
 resize();setCamera();addEventListener('resize',resize);
 function stop(){intro=0;playing=false;$('#play').textContent='穿行提交历史';$('#play').setAttribute('aria-pressed','false')}
-function seekLayer(l){const changed=overview||hover>=0||selected>=0;overview=false;clearEnding();stop();hover=-1;target=T.MathUtils.clamp(l,0,months.length-1);interaction=false;selected=-1;if($('#detail').childNodes.length)$('#detail').replaceChildren();if(changed){annualKey='';live.hidden=true;paint()}}
+function seekLayer(l){const changed=overview||hover>=0||selected>=0;overview=false;clearEnding();stop();hover=-1;target=T.MathUtils.clamp(l,0,months.length-1);completed=target>=months.length-1;interaction=false;selected=-1;if($('#detail').childNodes.length)$('#detail').replaceChildren();if(changed){annualKey='';live.hidden=true;paint()}}
 function selectProject(name){filter=name;$('#project-select').value=name;paint();const id=rows.findLastIndex((r,i)=>project(r)===name&&(!query||authorMatches(i,query)));if(id>=0)seekLayer(layerOf[id])}
 const selector=$('#project-select');selector.replaceChildren(new Option('全部项目',''));projects.forEach(p=>selector.add(new Option(p,p)));selector.onchange=()=>{filter=selector.value;paint();if(filter)selectProject(filter)};
 $('#reset').textContent='隧道入口';$('#reset').onclick=()=>{filter='';query='';$('#search').value='';selector.value='';seekLayer(0);overview=true;annualKey=''};
@@ -253,8 +253,11 @@ renderer.setAnimationLoop(now=>{const dt=last?Math.min(.05,(now-last)/1000):0;la
  else if(!interaction){const before=position;position=T.MathUtils.lerp(position,target,1-Math.exp(-dt*6));if(!reduced.matches)roll+=(position-before)*.035+(playing?dt*.045:0);setCamera()}else controls.update();
 
  light.position.copy(camera.position);const l=Math.round(position);range.value=playing||intro>0?l:Math.round(target);zoom.value=position/(months.length-1)*1000;$('#date').textContent=overview?'全部历史':months[l].slice(0,4);
- if(completed&&Math.abs(position-(months.length-1))<.15)invitation.hidden=false;
  updateAnnual(months[l].slice(0,4));
+ const atEnding=completed&&Math.abs(position-(months.length-1))<.15;
+ invitation.hidden=!atEnding;
+ if(atEnding){live.hidden=true;document.body.classList.remove('history-summary-open');}
+
  monthLabels.forEach((el,j)=>{const depth=camera.position.z+j*13;el.hidden=depth<16||depth>200||(j>0&&months[j-1].slice(0,4)===months[j].slice(0,4));if(el.hidden)return;p.set(-20,8,-j*13).project(camera);el.style.left=(p.x+1)*innerWidth/2+'px';el.style.top=(1-p.y)*innerHeight/2+'px';el.style.opacity=Math.max(.2,1-depth/240)});
  easeColors(dt);
  updateAtmosphere(dt);
