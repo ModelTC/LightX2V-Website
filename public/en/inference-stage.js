@@ -1,5 +1,5 @@
 // User upload order: second attachment first, then first attachment.
-const BACKGROUND_VIDEOS = ['home-film-02-web.mp4','home-film-04-web.mp4','home-film-01-web.mp4'];
+const BACKGROUND_VIDEOS = ['home-film-02-stream.mp4','home-film-04-stream.mp4','home-film-01-stream.mp4'];
 const stage=document.querySelector('.inference-stage');
 const triggers=[...stage.querySelectorAll('.code-trigger')];
 function closeOthers(except){for(const b of triggers){if(b===except)continue;b.setAttribute('aria-expanded','false');document.getElementById(b.getAttribute('aria-controls')).hidden=true;}}
@@ -10,10 +10,10 @@ const video=stage.querySelector('.stage-video'),toggle=stage.querySelector('.bac
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let manuallyPaused=false,explicitPlay=false,visible=true,active=0,request=0,scrubbing=false;
 const videos=BACKGROUND_VIDEOS.map((src,i)=>{
- const v=i===0?video:video.cloneNode(false);v.loop=false;v.muted=true;v.playsInline=true;v.preload=i===0?'auto':'none';v.dataset.src=new URL(src,location.origin+'/').href;if(i===0)v.src=v.dataset.src;else v.removeAttribute('src');
+ const v=i===0?video:video.cloneNode(false);v.loop=false;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.preload=i===0?'auto':'none';v.dataset.src=new URL(src,location.origin+'/').href;if(i===0)v.src=v.dataset.src;else v.removeAttribute('src');
  v.classList.toggle('is-active',i===0);if(i>0){v.removeAttribute('poster');stage.insertBefore(v,video.nextSibling)}
  v.addEventListener('ended',()=>{if(active===i&&!manuallyPaused&&!scrubbing)switchFilm((i+1)%BACKGROUND_VIDEOS.length)});
- v.addEventListener('play',()=>{if(active===i)setToggle(true)});
+ v.addEventListener('playing',()=>{if(active===i){clearLoad();setToggle(true)}});
  v.addEventListener('pause',()=>{if(active===i)setToggle(false)});
  return v;
 });
@@ -30,8 +30,8 @@ function finishSeek(){if(!scrubbing)return;scrubbing=false;updateSeek();syncPlay
 window.addEventListener('pointerup',finishSeek);window.addEventListener('pointercancel',finishSeek);seek.addEventListener('blur',finishSeek);
 async function syncPlayback(){
  for(let i=0;i<videos.length;i++)if(i!==active)videos[i].pause();
- const v=videos[active];if(scrubbing||!visible||document.hidden||manuallyPaused||(reduced.matches&&!explicitPlay)){v.pause();return}
- try{await v.play()}catch{setToggle(false)}
+ const v=videos[active];if(scrubbing||!visible||document.hidden||manuallyPaused){v.pause();return}
+ try{await v.play()}catch(error){if(error.name==='AbortError')return;setToggle(false);if(error.name==='NotAllowedError'){clearLoad();filmStatus.textContent=document.documentElement.lang.startsWith('en')?'Tap play to start':'轻点播放开始'}}
 }
 let loadTimer;
 const filmStatus=document.createElement('span');filmStatus.className='film-status';filmStatus.setAttribute('role','status');controls.append(filmStatus);
@@ -50,6 +50,7 @@ function switchFilm(index){
 }
 for(const [i,v] of videos.entries()){
  v.addEventListener('loadeddata',()=>{if(i===active){clearLoad();syncPlayback()}});
+ v.addEventListener('waiting',()=>{if(i===active&&!manuallyPaused)filmStatus.textContent=document.documentElement.lang.startsWith('en')?'Buffering…':'缓冲中…'});
  v.addEventListener('error',()=>{if(i===active){clearLoad();filmStatus.textContent=document.documentElement.lang.startsWith('en')?'Unable to load video. Select again to retry.':'视频加载失败，请再次点击编号重试。';setToggle(false)}});
 }
 toggle.onclick=()=>{const v=videos[active];if(v.paused){manuallyPaused=false;explicitPlay=true;syncPlayback()}else{manuallyPaused=true;v.pause()}};
@@ -57,4 +58,4 @@ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncPlaybac
 document.addEventListener('visibilitychange',syncPlayback);
 reduced.addEventListener('change',()=>{explicitPlay=false;syncPlayback()});
 
-syncPlayback();
+switchFilm(0);
