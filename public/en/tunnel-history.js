@@ -208,8 +208,13 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap')
 const ray=new T.Raycaster(),mouse=new T.Vector2();let lastHoverCheck=0;
 function hit(e){mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(mouse,camera);return ray.intersectObject(pillars)[0]?.instanceId??-1}
 const canvas=renderer.domElement;
-canvas.addEventListener('pointerdown',e=>{dragStart=[e.clientX,e.clientY];stop()});
+const mobileTouch=matchMedia('(max-width:700px)');
+controls.enabled=!mobileTouch.matches;
+mobileTouch.addEventListener('change',()=>{controls.enabled=!mobileTouch.matches;interaction=false;setCamera()});
+let touchY=null,touchMoved=false;
+canvas.addEventListener('pointerdown',e=>{dragStart=[e.clientX,e.clientY];touchY=e.clientY;touchMoved=false;stop();if(mobileTouch.matches)canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{
+ if(mobileTouch.matches){if(dragStart&&touchY!==null){const dy=touchY-e.clientY;if(touchMoved||Math.abs(e.clientY-dragStart[1])>8){touchMoved=true;seekLayer(target+dy*.025);touchY=e.clientY}}return}
  if(e.buttons){interaction=true;clearHover();return}
  const now=performance.now();if(now-lastHoverCheck<45)return;lastHoverCheck=now;
  const hitId=hit(e),i=hitId>=0&&match(hitId)?hitId:-1;
@@ -217,8 +222,9 @@ canvas.addEventListener('pointermove',e=>{
  if(i!==hover){hover=i;paint();if(i>=0)tone(i)}
 });
 canvas.addEventListener('pointerleave',clearHover);
+canvas.addEventListener('pointercancel',()=>{dragStart=null;touchY=null;touchMoved=false});
 
-canvas.addEventListener('pointerup',e=>{if(dragStart&&Math.hypot(e.clientX-dragStart[0],e.clientY-dragStart[1])<6){const i=hit(e);if(i>=0&&match(i))show(i)}dragStart=null});
+canvas.addEventListener('pointerup',e=>{if(!touchMoved&&dragStart&&Math.hypot(e.clientX-dragStart[0],e.clientY-dragStart[1])<6){const i=hit(e);if(i>=0&&match(i))show(i)}dragStart=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();seekLayer(target+e.deltaY*.003)},{passive:false});
 $('#zoom-in').title='Travel forward';$('#zoom-out').title='Travel backward';$('#zoom-in').setAttribute('aria-label','Travel forward');$('#zoom-out').setAttribute('aria-label','Travel backward');$('#zoom-in').onclick=()=>seekLayer(target+1);$('#zoom-out').onclick=()=>seekLayer(target-1);const zoom=$('#zoom-level');zoom.setAttribute('aria-label','Timeline position');zoom.oninput=()=>seekLayer(Number(zoom.value)/1000*(months.length-1));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){results.hidden=true;$('#detail').replaceChildren();selected=-1;paint()}if(e.target===canvas&&e.key==='ArrowUp')seekLayer(target+1);if(e.target===canvas&&e.key==='ArrowDown')seekLayer(target-1)});canvas.tabIndex=0;canvas.setAttribute('aria-label','Commit timeline. Use the up and down arrow keys to travel.');

@@ -89,3 +89,38 @@ header .tunnel-legend button{line-height:1.7;padding:6px 10px}
 @media(prefers-reduced-motion:reduce){.tunnel-invitation{animation:none}}
 @media(max-width:1100px){header .tunnel-legend{max-width:52vw}}
 @media(max-width:700px){header>div:first-child>h1{margin:16px 0 12px}header #context{line-height:1.8}header .tunnel-legend{margin-top:14px;max-width:86vw;gap:8px 10px}header .tunnel-legend button{padding:4px 6px}.tunnel-invitation{top:48%;padding:18px 10px}.tunnel-invitation h2{font-size:28px}.tunnel-invitation p{font-size:12px}}
+
+/* Mobile history: one scene, optional panels, one timeline. */
+.history-mobile-bar{display:none}
+@media(max-width:700px){
+ html,body{height:100%;overflow:hidden}
+ #sky{position:fixed;inset:0}
+ header{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(#050913f5,#050913cf);z-index:10}
+ header>div:first-child{max-width:none;flex:1;min-width:0}
+ header>div:first-child>a{height:32px;min-height:32px;font-size:11px;padding:0 10px}
+ header>div:first-child>h1{font-size:21px;line-height:1.2;margin:8px 0 0}
+ header #context,header .tunnel-legend{display:none}
+ .history-mobile-bar{display:flex;gap:6px;pointer-events:auto}
+ .history-mobile-bar button{font-size:12px;min-height:44px;padding:8px 10px;border-radius:12px;background:#13242f;color:#deedef;border:1px solid #698d9644}
+ .history-mobile-bar button[aria-expanded=true]{border-color:#76dee7;color:#76dee7}
+ header .actions{display:none;order:3;flex-basis:100%;margin:0;padding:10px;border-radius:16px;max-height:45dvh;overflow-y:auto;align-items:center;justify-content:flex-start;background:#0b1723f5!important}
+ .history-tools-open header .actions{display:flex}
+ .actions>button,.actions>#project-select,.actions .locale-switch{min-height:44px;font-size:13px}
+ .actions>.search-wrap{order:5;flex:1 0 100%;border:0;margin:4px 0 0;padding:0}
+ .actions #search{width:100%;min-height:44px;font-size:16px}
+ .actions .author-results{position:static;width:100%;max-height:24dvh;background:#0b1723;box-sizing:border-box}
+ #rotate-view,.zoom-rail{display:none}
+ footer{position:fixed;z-index:8;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#07101af5;border-top:1px solid #60778555}
+ footer .time{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+ #date{font-size:20px;flex:1}
+ #play{min-height:44px;margin:0;font-size:13px}
+ footer .year-track{flex:1 0 100%;order:3;padding:0 0 20px}
+ #timeline{height:28px;touch-action:pan-x}
+ #year-ticks{font-size:9px}
+ .tunnel-live{display:none!important;position:fixed;left:12px;right:12px;bottom:138px;width:auto;max-width:none;max-height:calc(100dvh - 270px);overflow:auto;overscroll-behavior:contain;background:#0b1420f5!important;z-index:7}
+ .history-summary-open .tunnel-live:not([hidden]){display:grid!important}
+ #detail{position:fixed;left:12px;right:12px;top:auto;bottom:138px;width:auto;max-width:none;max-height:calc(100dvh - 270px);overflow:auto;overscroll-behavior:contain;background:#0b1420f5!important;z-index:11;padding:16px}
+ #detail button{min-width:44px;min-height:44px}
+ #detail a{min-height:44px;line-height:1.6;padding:10px 0}
+ .tunnel-invitation{top:45%;max-height:45dvh;overflow:auto}
+}
