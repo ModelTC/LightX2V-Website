@@ -1,47 +1,70 @@
 import {cp, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
-const base='/LightX2V-Website/';
-await mkdir('dist',{recursive:true});
-await cp('public','dist',{recursive:true});
-async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory()){await walk(file);continue}if(!/\.(html|js|css)$/.test(file))continue;let text=await readFile(file,'utf8');
-if(file.endsWith('.html')){
 
- // Critical landing-page assets travel with HTML, including when image requests stall.
- if (/^(?:en\/)?index\.html$/.test(path.relative('dist',file))) {
-  text=text.replace('</body>',`<script>${await readFile('public/community-qr-viewer.js','utf8')}</script></body>`);
-  for (const match of [...text.matchAll(/<link rel="stylesheet" href="([^"]+)"[^>]*>/g)]) {
-   const asset=match[1].split('?')[0].replace(/^\//,'');
-   const css=await readFile(path.join('public',asset),'utf8');
-   text=text.replace(match[0],`<style data-source="${asset}">${css}</style>`);
-  }
-  for (const [asset,source,mime] of [
-   ['community-wechat-developer.jpg','community-wechat-inline.webp','image/webp'],
-   ['community-feishu.png','community-feishu-inline.webp','image/webp'],
-   ['brand.svg','brand.svg','image/svg+xml'],
-   ['home-film-02-poster.jpg','home-film-02-poster.jpg','image/jpeg']
-  ]) {
-   const data=(await readFile(path.join('public',source))).toString('base64');
-   text=text.replaceAll(`src="${asset}"`,`src="data:${mime};base64,${data}"`);
-   text=text.replaceAll(`poster="${asset}"`,`poster="data:${mime};base64,${data}"`);
-  }
- }
- text=text.replace(/<base\b[^>]*>/gi,'');
- text=text.replace(/(<head\b[^>]*>)/i,`$1<base href="${base}">`);
- if (/^(?:en\/)?(?:index|community|sparks)\.html$/.test(path.relative('dist',file))) text=text.replace(/(<base\b[^>]*>)/i,`$1<script src="${base}language-preference.js?v=2"></script>`);
- if(!/<base /i.test(text))text=text.replace(/(<html[^>]*>)/i,`$1<base href="${base}">`);
+const base = '/LightX2V-Website/';
+const pages = new Set(['index.html', 'en.html', 'weights.html', 'weights-en.html', 'history.html', 'history-en.html']);
+const entry = await readFile('scripts/site-entry.js', 'utf8');
+await mkdir('dist', {recursive:true});
+await cp('public', 'dist', {recursive:true});
+
+// Keep fragment links on the current page and resolve assets relative to its URL.
+for (const page of pages) {
+  const file = path.join('dist', page);
+  const html = await readFile(file, 'utf8');
+  const head = '<meta charset="UTF-8">';
+  if (!html.includes(head)) throw new Error('Missing charset in '+page);
+  await writeFile(file, html.replace(head, () => head+'\n <script>'+entry+'</script>'));
 }
-// Root-relative local URLs in markup, CSS and dynamic JavaScript assets.
-text=text.replace(/((?:href|src|poster)=["'])\/(?!\/|LightX2V-Website\/)/g,`$1${base}`);
-text=text.replace(/(["'`])\/(?=(?:en\/|showcase-|milestones\.en\.json))/g,`$1${base}`);
-text=text.replace(/location\.origin\s*\+\s*['"]\/['"]/g,`location.origin+'${base}'`);
-text=text.replace(/url\((["']?)\/(?!\/|LightX2V-Website\/)/g,`url($1${base}`);
-text=text.replace(/href="\/LightX2V-Website\/(en\/)?(community|sparks)"/g,'href="/LightX2V-Website/$1$2.html"');
-if(file.endsWith('.html')&&!/rel=["']icon/.test(text))text=text.replace(/(<base\b[^>]*>)/i,`$1<link rel="icon" href="${base}mark.svg">`);
-await writeFile(file,text);
-}}
-await walk('dist');
+
+// Existing directory, QR links and legacy media still use root-relative paths.
+async function adaptLegacyFiles(dir) {
+  for (const item of await readdir(dir, {withFileTypes:true})) {
+    const file = path.join(dir, item.name);
+    const route = path.relative('dist', file);
+    if (item.isDirectory()) {
+      if (!['assets', 'archive'].includes(route)) await adaptLegacyFiles(file);
+      continue;
+    }
+    if (pages.has(route) || !/\.(html|css|js)$/.test(route)) continue;
+    if (['site.js', 'site.css', 'news.js', 'news-art.js', 'light.js', 'stats.js'].includes(route)) continue;
+    let text = await readFile(file, 'utf8');
+    if (route.endsWith('.html')) {
+      text = text.replace(/<base\b[^>]*>/gi,'').replace(/(<head\b[^>]*>)/i,`$1<base href="${base}">`);
+      if (/^(?:en\/)?community\.html$/.test(route)) {
+        text = text.replace(/(<base\b[^>]*>)/i,`$1<script src="${base}language-preference.js?v=2"></script>`);
+      }
+      if (!/rel=["']icon/.test(text)) {
+        text = text.replace(/(<base\b[^>]*>)/i,`$1<link rel="icon" href="${base}mark.svg">`);
+      }
+    }
+    text = text.replace(/((?:href|src|poster)=["'])\/(?!\/|LightX2V-Website\/)/g,`$1${base}`)
+      .replace(/(["'`])\/(?=(?:en\/|showcase-|milestones\.en\.json))/g,`$1${base}`)
+      .replace(/location\.origin\s*\+\s*['"]\/['"]/g,`location.origin+'${base}'`)
+      .replace(/url\((["']?)\/(?!\/|LightX2V-Website\/)/g,`url($1${base}`)
+      .replace(/href="\/LightX2V-Website\/(en\/)?(community|sparks)"/g,'href="/LightX2V-Website/$1$2.html"');
+    await writeFile(file, text);
+  }
+}
+await adaptLegacyFiles('dist');
+
+// Old links, including bookmarks and QR codes, retain their search and hash.
+const redirects = {
+  'en/index.html':'en.html',
+  'sparks.html':'history.html', 'sparks/index.html':'history.html',
+  'en/sparks.html':'history-en.html', 'en/sparks/index.html':'history-en.html',
+  'community/index.html':'community.html', 'en/community/index.html':'en/community.html'
+};
+for (const [route, target] of Object.entries(redirects)) {
+  const dest = base + target;
+  const file = path.join('dist', route);
+  await mkdir(path.dirname(file), {recursive:true});
+  await writeFile(file, `<!doctype html><html><head><meta charset="utf-8"><title>LightX2V</title>
+<script>location.replace(${JSON.stringify(dest)}+location.search+location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=${dest}"></noscript></head>
+<body><a href="${dest}">LightX2V</a></body></html>`);
+}
+
 await writeFile('dist/.nojekyll','');
-// Preserve old clean URLs without depending on server rewrite rules.
-for(const route of ['sparks','community','en/sparks','en/community']){await mkdir(`dist/${route}`,{recursive:true});await writeFile(`dist/${route}/index.html`,`<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(base+route+'.html')}+location.search+location.hash)</script><a href="${base+route+'.html'}">Continue</a>`)}
-await mkdir('_site',{recursive:true});await cp('dist',`_site${base}`,{recursive:true});
-console.log(`Built dist for https://light-ai.top${base}`);
+await mkdir('_site', {recursive:true});
+await cp('dist', '_site'+base, {recursive:true});
+console.log('Built dist for https://light-ai.top'+base);

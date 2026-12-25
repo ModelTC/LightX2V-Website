@@ -29,9 +29,14 @@ npm run check
 
 ## 页面
 
-- `/LightX2V-Website/`：中文首页
-- `/LightX2V-Website/en/`：英文首页
-- `/LightX2V-Website/sparks.html`：提交历史
-- `/LightX2V-Website/en/sparks.html`：英文提交历史
+公共入口 `/LightX2V-Website/` 优先采用访问者之前选择的语言，首次访问时使用浏览器语言。
+
+| 页面 | 中文 | English |
+| --- | --- | --- |
+| 首页 | `index.html` | `en.html` |
+| 模型权重 | `weights.html` | `weights-en.html` |
+| 提交历史 | `history.html` | `history-en.html` |
+
+上述路径相对于 `/LightX2V-Website/`。构建时自动保留旧版 `en/`、`sparks.html` 和 `en/sparks.html` 等入口。社区目录和 `community-qr.html` 继续使用原路径。
 
 初始内容来自当前网页的已发布版本；该仓库不包含原托管服务的凭据和配置。

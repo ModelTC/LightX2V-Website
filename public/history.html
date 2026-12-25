@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#ffffff">
+ <meta name="referrer" content="no-referrer">
+ <title>提交历史 · LightX2V</title>
+ <meta name="description" content="穿行 ModelTC 的开源历程，查看每一笔提交的作者、项目和贡献。">
+ <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+ <link rel="alternate" hreflang="en" href="history-en.html">
+ <link rel="stylesheet" href="archive/history.css?v=69120e97f042">
+</head>
+<body>
+ <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M5.5 18.5l13-13M6.8 5.5h11.7v11.7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5.1 4 5.1 14 0 18-5.1-4-5.1-14 0-18Z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.7 2.87 5.94 6.53.95-4.7 4.6 1.1 6.5-5.8-3.1-5.81 3.1 1.11-6.5-4.7-4.6 6.51-.95z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.1 4.8a1.35 1.35 0 0 1 2.06-1.17l12.22 7.2a1.35 1.35 0 0 1 0 2.34l-12.22 7.2a1.35 1.35 0 0 1-2.06-1.17Z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM15.8 8a5.4 5.4 0 0 1 0 8M18.9 5a9.6 9.6 0 0 1 0 14"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M2.8 9v6h4l5 4V5l-5 4zM16 9.6l5 5m0-5-5 5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 3 4v10a1.5 1.5 0 0 0 1.5 1.5H5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.3 9 17 20 6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol><symbol id="i-replay" viewBox="0 0 24 24"><path d="M3.3 10a8.7 8.7 0 1 1 .8 6.3M3 4v6h6"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M6.8 4v16m10.4-16v16M2.5 9h4m-4 6h4m11-6h4m-4 6h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M7 6 1.5 12 7 18m10 0 5.5-6L17 6M14 3.5l-4 17"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5m-14-10.5h7m-3.5-3.5v7"/></symbol><symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16 16 5 5"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm7 0v3m-7 4h3m4-1v1M6.5 6.5h.01m11 0h.01m-11 11h.01"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5.5 3.6 2 4.7v14c3.5-1.1 6-1.7 10 1.3 4-3 6.5-2.4 10-1.3v-14C18.5 3.6 16 3 12 6v14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.2"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m3-7v10m3-14v18m3-13v8m3-11v14m3-11v8m3-6v4" stroke-width="1.6"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-5-2.8V9.3l9-5M7.5 4.5l9 5v10"/></symbol><symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3.5V21"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h8m4 0h6M3 17h4m4 0h10"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-rewind" viewBox="0 0 24 24"><path d="M5 5v14M19 5l-10 7 10 7z"/></symbol><symbol id="i-forward" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></symbol></svg>
+ <div class="space">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <canvas id="orbit" tabindex="0" aria-label="按左右方向键选择年份，点选色块查看提交。"></canvas>
+  <div class="haze"></div>
+ </div>
+ <header>
+   <div class="left">
+
+    <a class="pill back" href="index.html"  aria-label="返回首页"><svg width="18" height="18" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-prev"/></svg></a>
+   </div>
+   <div class="right">
+    <button type="button" id="search-open" class="pill" aria-haspopup="dialog" aria-label="查找提交"><svg width="17" height="17" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lens"/></svg><span>查找提交</span></button>
+    <button type="button" class="icon-btn " id="sound" aria-label="开启穿行音效" title="开启穿行音效"><svg width="20" height="20" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mute"/></svg></button>
+    <a class="language" href="history-en.html"  hreflang="en" aria-label="Switch to English"><svg width="17" height="17" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>EN</span></a>
+    <a class="pill light join-top" href="index.html#community"  >加入社区<svg width="15" height="15" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a>
+   </div>
+ </header>
+ <main>
+  <section class="story" aria-label="提交历史">
+   <div class="eyebrow"><i></i><span id="range-name">ModelTC &nbsp; / &nbsp; 2019–2026</span></div>
+   <h1 id="year-title">提交历史</h1>
+   <div id="numbers" role="status">
+    <div><strong id="commit-count">14,349</strong><span>次提交</span></div>
+    <div><strong id="author-count"></strong><span>位贡献者</span></div>
+    <div><strong id="project-count">71</strong><span>个仓库</span></div>
+   </div>
+   <div class="events">
+    <p>关键节点</p>
+    <div id="events"></div>
+   </div>
+   <div id="filters" aria-label="按项目浏览提交">
+    <button type="button" data-group="0" style="--key:#219699"><i></i>LightX2V</button><button type="button" data-group="1" style="--key:#4c77bc"><i></i>LightLLM</button><button type="button" data-group="2" style="--key:#936cb9"><i></i>LightCompress</button><button type="button" data-group="3" style="--key:#cf8548"><i></i>其他</button>
+   </div>
+  </section>
+  <section id="invite" hidden>
+   <p>LightX2V</p>
+   <h2>Join us</h2>
+   <span>下一次提交，期待你的加入。</span>
+   <div><a class="pill light" href="index.html#community"  >加入开源社区<svg width="17" height="17" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a>
+    <button id="replay" class="pill"><svg width="16" height="16" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-replay"/></svg>再看一次</button></div>
+  </section>
+  <div id="hover-tip" hidden></div>
+  <div id="hint"><svg width="15" height="15" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ring"/></svg><span>每个色块代表一次提交，点选查看详情</span></div>
+ </main>
+ <footer>
+  <div class="transport">
+   <div class="buttons">
+    <button type="button" class="icon-btn " id="back" aria-label="上一年" title="上一年"><svg width="20" height="20" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-prev"/></svg></button>
+    <button type="button" class="icon-btn " id="start" aria-label="播放开源历程" title="播放开源历程"><svg width="20" height="20" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></button>
+    <button type="button" class="icon-btn " id="forward" aria-label="下一年" title="下一年"><svg width="20" height="20" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+   </div>
+   <div class="timeline">
+    <input type="range" id="time" aria-label="选择年份" min="0" max="9" step=".01" value="0">
+    <div class="labels"><button type="button" data-year="0">总览</button><button type="button" data-year="1">2019</button><button type="button" data-year="2">2020</button><button type="button" data-year="3">2021</button><button type="button" data-year="4">2022</button><button type="button" data-year="5">2023</button><button type="button" data-year="6">2024</button><button type="button" data-year="7">2025</button><button type="button" data-year="8">2026</button><button type="button" data-year="9">加入</button></div>
+   </div>
+  </div>
+  <div class="notes"><span>ModelTC 仓库快照 · 截至 2026.11.20</span><span class="desktop-note">滚轮或 ← → 切换年份</span><span class="touch-note">左右滑动切换年份</span></div>
+ </footer>
+ <dialog id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-content">
+   <div class="drawer-header"><h2 id="drawer-title">查找提交</h2><button type="button" class="icon-btn " id="drawer-close" aria-label="关闭" title="关闭"><svg width="20" height="20" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+   <div id="search-view">
+    <label class="field"><svg width="18" height="18" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lens"/></svg><input id="query" type="search" name="commit" spellcheck="false" autocomplete="off" aria-label="搜索作者、提交或哈希值" placeholder="作者、GitHub 用户名、提交信息或 SHA"></label>
+    <div class="search-row"><label><select id="repo" aria-label="按仓库筛选"><option value="">所有仓库</option></select><svg width="15" height="15" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></label>
+    <label><select id="year" aria-label="按年份筛选"><option value="">所有年份</option></select><svg width="15" height="15" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></label></div>
+    <div class="search-controls"><span id="result-count" aria-live="polite"></span><button type="button" id="clear">重置</button></div>
+    <div id="results"></div>
+    <button id="load-more" type="button" class="pill">更多提交<svg width="15" height="15" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+   </div>
+   <div id="detail-view" hidden>
+    <button id="back-to-list" type="button"><svg width="16" height="16" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-prev"/></svg>查看提交列表</button>
+    <div class="author-line"><span id="avatar"></span><div><h3 id="author"></h3><a id="profile" target="_blank" rel="noopener noreferrer"><span></span><svg width="14" height="14" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a></div></div>
+    <p id="repository"></p><h3 id="message"></h3>
+    <div id="milestone" hidden></div>
+    <dl>
+     <div><dt>日期</dt><dd id="date"></dd></div>
+     <div><dt>Commit</dt><dd id="sha"></dd></div>
+     <div><dt>新增代码行</dt><dd id="added"></dd></div>
+    </dl>
+    <a class="pill light" id="source" target="_blank" rel="noopener noreferrer">在 GitHub 查看提交<svg width="17" height="17" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-out"/></svg></a>
+    <button id="by-author" class="pill" type="button">查看该作者的其他提交<svg width="17" height="17" class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+   </div>
+  </div>
+ </dialog>
+ <script src="light.js?v=5bb114e27639"></script>
+ <script src="archive/snapshot.js"></script>
+ <script src="archive/scene.js"></script>
+ <script src="archive/history.js?v=ceefc0da54f0"></script>
+</body></html>
