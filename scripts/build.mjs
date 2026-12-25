@@ -7,10 +7,26 @@ const entry = await readFile('scripts/site-entry.js', 'utf8');
 await mkdir('dist', {recursive:true});
 await cp('public', 'dist', {recursive:true});
 
+// The moving rows can expose a logo before a lazy image request finishes.
+// Embed the small originals once per homepage. The loop clones them in memory.
+async function inlineEcosystemLogos(html) {
+  const logo = /<img\b[^>]*\bsrc="(assets\/ecosystem\/[\w.-]+\.(png|svg))"[^>]*>/g;
+  const sources = new Map();
+  for (const [, src, ext] of html.matchAll(logo)) {
+    if (sources.has(src)) continue;
+    const bytes = await readFile(path.join('public', src));
+    const mime = ext === 'svg' ? 'image/svg+xml' : 'image/png';
+    sources.set(src, 'data:'+mime+';base64,'+bytes.toString('base64'));
+  }
+  return html.replace(logo, (tag, src) =>
+    tag.replace(src, sources.get(src)).replace(/\sloading="lazy"/, ''));
+}
+
 // Keep fragment links on the current page and resolve assets relative to its URL.
 for (const page of pages) {
   const file = path.join('dist', page);
-  const html = await readFile(file, 'utf8');
+  let html = await readFile(file, 'utf8');
+  if (page === 'index.html' || page === 'en.html') html = await inlineEcosystemLogos(html);
   const head = '<meta charset="UTF-8">';
   if (!html.includes(head)) throw new Error('Missing charset in '+page);
   await writeFile(file, html.replace(head, () => head+'\n <script>'+entry+'</script>'));
