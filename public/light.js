@@ -92,21 +92,6 @@ const sprite=[
  '   +*##X%##%##X*+',
  '      +******+'
 ]
-const hat=[
- '        rrrrrr',
- '      rrrrrrrrrr',
- '     rrhhrrrrrrrr',
- '    rrhrrrrrrrddrr',
- '   rrhrrrrrrrdd  rooo',
- '  rrrrrrrrrrdd   owwwo',
- '  rrrrrrrrrrd    owwwo',
- ' odddddddddddo    ooo',
- 'owwwwwwwwwwwwwo',
- 'owwwwwwwwwwwwwo',
- ' ossssssssssso',
- '  ooooooooooo'
-]
-const palette={r:'#e33629',d:'#bf261f',h:'#ff6a53',o:'#44424b',w:'#fff',s:'#e4e8f1'}
 const PI=Math.PI
 function char(ctx,label,x,y,size,color,opacity=1,weight=500){
  ctx.font=weight+' '+size+'px "SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace'
@@ -135,114 +120,6 @@ function bodyLayer(c){
  }
  c.restore()
 }
-function capLayer(c){
- const a=1.55
- for(let y=0;y<hat.length;y++)for(let x=0;x<hat[y].length;x++){
-  const tone=palette[hat[y][x]]
-  if(!tone)continue
-  c.fillStyle=tone;c.fillRect((x-7)*a,(y-10.5)*a,a+.42,a+.42)
- }
-}
-
-// Pixel accessories share the same body and eyes as the sleigh sprite.
-// The small squares are painted once, at the original scale of the mark.
-const costumes=['santa','reindeer','tree','snowman','gift']
-const wool={...palette,a:'#763f2b',b:'#ad5731',c:'#dd8d48',p:'#ffd1a1',
- g:'#168457',e:'#0d654e',m:'#52bf79',y:'#ffbf32',l:'#ffed8a',k:'#2b3d4a',n:'#486275'}
-function outfit(c,name){
- function pixels(x,y,rows,unit=2){
-  rows.forEach((row,j)=>{
-   for(let i=0;i<row.length;i++){
-    const fill=wool[row[i]]
-    if(!fill)continue
-    c.fillStyle=fill
-    c.fillRect(x+i*unit,y+j*unit,unit+.2,unit+.2)
-   }
-  })
- }
- if(name==='reindeer'){
-  for(const sign of [-1,1]){
-   c.save()
-   c.scale(sign,1)
-   pixels(2,-24,[
-    '    bc   ',
-    ' bc bc   ',
-    ' bc bc bc',
-    ' bccbc ba',
-    '  abbccba',
-    '    bba  ',
-    '   bba   ',
-    '  bba    ',
-    ' bba  bbbbc',
-    ' ba  bcppba',
-    ' aa bpppba',
-    '    abbaa'
-   ])
-   c.restore()
-  }
-  pixels(-4,15,[' rr ','hrrd','drrd',' dd '],1.9)
- }else if(name==='tree'){
-  pixels(-18,-26,[
-   '        y',
-   '      yllly',
-   '       yly',
-   '       yyy',
-   '       mg',
-   '      mggge',
-   '     mggyrge',
-   '    mggyeegee',
-   '      gggge',
-   '     mrrggge',
-   '    mggrggyge',
-   '   mggggygggee',
-   '     geyggge',
-   '    mlygggrge',
-   '   mmggggrrgge',
-   '  mgggrrggggyge',
-   ' ggeeeeeeeeeegee'
-  ])
- }else if(name==='snowman'){
-  pixels(-14,-22,[
-   '  kkkkkkkkkk',
-   '  knnkkkkkkk',
-   '  knnkkkkkkk',
-   '  knkkkkkkkk',
-   '  knkkkkkkkk  g',
-   '  knkkkkkkkk gm',
-   '  hrrrrrrrrrgmg',
-   '  rrrrdddddrrgg',
-   'kkkkkkkkkkkkkk',
-   'nnkkkkkkkkkkkk'
-  ])
-  pixels(-22,18,[
-   '     hhwwrrwwrrwwrrr',
-   '   hrrrwwrrwwrrwwrrd',
-   '  rswwddddddddddddd',
-   ' rrwwd',
-   'rrrd'
-  ])
- }else if(name==='gift'){
-  pixels(-18,-20,[
-   ' hrrrr      hrrrr',
-   'hrhhrrr    hrhhrrr',
-   'rr   rrr  hr    rd',
-   'rr    ryyyrr    rd',
-   'drrrddrylyrrrddrrd',
-   ' dddrrryyyrdddddd',
-   '   hrrr   rrrr',
-   '  hrrd     rrrd',
-   '  rd         dd'
-  ])
-  pixels(-20,17,[
-   'hhhhhhhhyyylhhhhhhhh',
-   'rrrrrrrryyylrrrrrrrr',
-   'ddddddddyyyldddddddd',
-   ' rrrrrrryyylrrrrrrd',
-   ' dddddddyyyddddddd'
-  ])
- }
-}
-
 // Draw the character texture only once per size. Keep the animated eyes crisp.
 function paperCut(surface,paint){
  const canvas=surface.ownerDocument?.createElement('canvas')
@@ -252,29 +129,83 @@ function paperCut(surface,paint){
  c.scale(3,3);c.translate(28,28);paint(c)
  return target=>target.drawImage(canvas,-28,-28,56,56)
 }
-function drawSpirit(c,t,blink,layers,tilt=.028*Math.sin(t*2.9)){
+// The header and the hero share Xiaoguang's original character grid.
+const costumes=['crown','party','spark']
+const colors={g:'#ffb238',h:'#ffe28a',a:'#ed8f27',c:'#51cadb',b:'#2ca8c4',w:'#fff',p:'#ff8e78'}
+const accessories={
+ crown:[
+  '      h      ',
+  'h    hgg    h',
+  'gg  hgggg  gg',
+  'hggggghgggggg',
+  ' hgggghggggg ',
+  ' gggggcggggg ',
+  ' aaaaaaaaaaa ',
+  '  hhhhhhhhg  '
+ ],
+ party:[
+  '     g     ',
+  '    ghg    ',
+  '     g     ',
+  '     w     ',
+  '    hgg    ',
+  '    ggg    ',
+  '   wwccg   ',
+  '   ccccg   ',
+  '  whhhggg  ',
+  '  hhhgggg  ',
+  ' wcccccccb ',
+  ' bbbbbbbbb ',
+  'wwwhhhhhggg'
+ ],
+ spark:[
+  '      h      ',
+  '     hgg     ',
+  '     hgg     ',
+  '    hhggg    ',
+  'hhhhhhggggggg',
+  '  hhggggggg  ',
+  '   hggggga   ',
+  '   hggggga   ',
+  '  hggggggaa  ',
+  '  ggg   gaa  ',
+  '  a       a  '
+ ]
+}
+function headpiece(c,name){
+ const rows=accessories[name],unit=name==='crown'?1.72:1.48
+ for(const [i,line] of rows.entries()){
+  for(const [j,key] of [...line].entries()){
+   if(key===' ')continue
+   c.fillStyle=colors[key]
+   c.fillRect((j-line.length/2)*unit,(i-rows.length)*unit,unit+.16,unit+.16)
+  }
+ }
+}
+function drawSpirit(c,blink,layers,tilt,hop=0){
  layers.body(c)
  c.save()
- c.translate(-21.8,-21.1)
  c.globalAlpha=1
- c.fillStyle='#223e41'
- // At navigation size keep a short, readable dash at full closure.
- const spread=layers.small ? .82*blink : 0
- const eyes=5.5*(1-.82*blink)+.24*spread
- for(const x of [18.3,26.1]){
-  c.beginPath();c.roundRect(x-spread,26.5+.45*spread-eyes/2,2.45+spread*2,eyes,1.15);c.fill()
+ const eyeH=5.5-4.4*blink
+ c.fillStyle='#193c49'
+ for(const x of [-2.3,5.5]){
+  c.beginPath()
+  c.roundRect(x-1.3-blink*.75,5.4-eyeH*.5-hop,2.6+blink*1.5,eyeH,1.2)
+  c.fill()
  }
- c.restore()
- c.save()
- if(layers.outfit){
-  c.translate(1.3,-7)
-  c.rotate(layers.angle+tilt*.5)
-  layers.outfit(c)
- }else{
-  c.translate(9.5,-14.1)
-  c.rotate(.157+tilt)
-  layers.cap(c)
+ c.fillStyle='#ffb8a4'
+ for(const x of [-10.5,9.2])c.fillRect(x,8,4,1.9)
+ if(hop>0){
+  c.fillStyle='#81dbe4'
+  for(const side of [-1,1]){
+   const dx=side*(17+6*hop)
+   c.fillRect(dx-3,9-12*hop,6,6)
+   c.fillRect(dx-1.5,7-12*hop,3,9)
+  }
  }
+ c.translate(8,-13)
+ c.rotate(.22+tilt)
+ layers.outfit(c)
  c.restore()
 }
 // A quick hello just after the entrance, then irregular pauses and an
@@ -293,24 +224,17 @@ function paintHolidayLogo(canvas){
  canvas.width=canvas.height=204
  const c=canvas.getContext('2d')
  if(!c)return false
- const layers={body:paperCut(canvas,bodyLayer),cap:paperCut(canvas,capLayer),small:true}
- const cache=new Map()
- function draw(t,name='santa'){
-  const original=name==='santa'
-  if(!original&&!cache.has(name))cache.set(name,paperCut(canvas,ctx=>outfit(ctx,name)))
-  layers.outfit=cache.get(name)
-  layers.angle=name==='snowman' ? -.115 : name==='tree' ? .065 : 0
-  // A short inhale followed by a longer exhale. The hat settles a little
-  // later. Everything moves inside the original, fixed-size mark.
-  const phase=(t%3.9)/3.9
-  const air=smooth(phase<.41?phase/.41:(1-phase)/.59)
-  const tilt=.036*Math.sin(t*2*PI/3.9)
+ const layers={body:paperCut(canvas,bodyLayer)}
+ const ornaments=new Map()
+ function draw(t,name='crown'){
+  if(!ornaments.has(name))ornaments.set(name,paperCut(canvas,ctx=>headpiece(ctx,name)))
+  layers.outfit=ornaments.get(name)
+  const breath=(1-Math.cos(t*2*PI/3.9))*.5
   c.clearRect(0,0,204,204)
   c.save()
-  const scale=original?3.48:3.31
-  c.translate(original?80:98,124-7.7*air)
-  c.scale(scale*(1+.014*air),scale*(1+.026*air))
-  drawSpirit(c,t,logoBlink(t),layers,tilt)
+  c.translate(100,124-6*breath)
+  c.scale(3.44,3.44+.085*breath)
+  drawSpirit(c,logoBlink(t),layers,.043*Math.sin(t*2.35))
   c.restore()
  }
  draw(0)
@@ -372,180 +296,332 @@ function setupLogo(link){
   rest
  }
 }
-function sleigh(c,t,speed,wink,layers,runway){
- const red='#df392b',gold='#e39710'
- const {sin,cos}=Math
- // Stars step down a line of the terminal as they fade.
- const phase=(t*6.2)%1
- for(let i=0;i<20;i++){
-  const distance=i+phase
-  const x=-51-distance*10.8
-  const y=20+Math.round((6*sin(distance*.25-t*1.8)+.8*distance)/7)*7
-  const glow=Math.max(0,1-distance/runway)**1.22
-  const mark=distance<.46*runway?'*':distance<.7*runway?'+':'.'
-  char(c,mark,x,y,mark==='*'?14:12,gold,Math.min(1,glow*(.87+.16*sin(i*1.72-t*1.26)+speed)),600)
- }
- const blink=Math.max(wink,1-Math.min(1,Math.abs(t%4.6-3.05)*10))
- c.save();c.globalAlpha=1;c.translate(0,.85*sin(t*3.2+.24)-speed*1.6)
- drawSpirit(c,t,blink,layers)
- c.restore()
- // The sled is entirely monospace punctuation.
- char(c,'\\',-37,16,16,red,1,600)
- char(c,'/',37,16,16,red,1,600)
- char(c,"'",-34,28,12,red,1,600)
- char(c,"'",34,28,12,red,1,600)
- for(let i=-3;i<=3;i++)char(c,'-',i*8.55,29,13,red,1,600)
- char(c,'-',48,16,13,red,.96,600)
- char(c,'-',59,16,13,'#313643',.75,600)
- char(c,'-',70,16,13,'#313643',.58,600)
- c.globalAlpha=1
+// Draw the greeting in the same grid as the year. No downloaded typeface
+// is necessary, including on devices without a Simplified Chinese font.
+const greetings={
+ '新':[
+  '    ##          ##',
+  '     ##    #######',
+  ' ########  ####   ',
+  ' ########  ##     ',
+  '  ##  ##   ##     ',
+  '  ##  ##   ##     ',
+  '########## #######',
+  '########## #######',
+  '    ##     ##  ## ',
+  ' ########  ##  ## ',
+  ' ########  ##  ## ',
+  '    ##     ##  ## ',
+  ' ## ## ##  ##  ## ',
+  ' ## ##  ## ##  ## ',
+  '##  ##    ##   ## ',
+  '    ##    ##   ## ',
+  '  ####   ##    ## ',
+  '  ###   ##     ## '
+ ],
+ '年':[
+  '    ##            ',
+  '   ##             ',
+  '   ############## ',
+  '  ############### ',
+  '  ##      ##      ',
+  ' ##       ##      ',
+  '##        ##      ',
+  '   #############  ',
+  '   #############  ',
+  '   ##     ##      ',
+  '   ##     ##      ',
+  '   ##     ##      ',
+  '##################',
+  '##################',
+  '          ##      ',
+  '          ##      ',
+  '          ##      ',
+  '          ##      '
+ ],
+ '快':[
+  '   ##      ##     ',
+  '   ##      ##     ',
+  '   ##      ##     ',
+  '   ##  #########  ',
+  ' # ##  #########  ',
+  ' # ###     ## ##  ',
+  '## ## #    ## ##  ',
+  '## ##      ## ##  ',
+  '## ##      ## ##  ',
+  '   ## ############',
+  '   ## ############',
+  '   ##     ####    ',
+  '   ##    ##  ##   ',
+  '   ##    ##  ##   ',
+  '   ##   ##    ##  ',
+  '   ##  ##      ## ',
+  '   ## ##        ##',
+  '   ## #          #'
+ ],
+ '乐':[
+  '              ##  ',
+  '       ########## ',
+  '   ########       ',
+  '   ##             ',
+  '  ##     ##       ',
+  '  ##     ##       ',
+  '  ##     ##       ',
+  ' ################ ',
+  ' ################ ',
+  '         ##       ',
+  '    ##   ##  ##   ',
+  '    ##   ##   ##  ',
+  '   ##    ##   ##  ',
+  '   ##    ##    ## ',
+  '  ##     ##     ##',
+  ' ##      ##      #',
+  '      #####       ',
+  '      ####        '
+ ],
+ H:'#   #/#   #/#   #/#####/#   #/#   #/#   #'.split('/'),
+ A:' ### /#   #/#   #/#####/#   #/#   #/#   #'.split('/'),
+ P:'#### /#   #/#   #/#### /#    /#    /#    '.split('/'),
+ Y:'#   #/#   #/ # # /  #  /  #  /  #  /  #  '.split('/'),
+ 2:' ### /#   #/    #/   # /  #  / #   /#####'.split('/'),
+ 0:' ### /#   #/#   #/#   #/#   #/#   #/ ### '.split('/'),
+ 7:'#####/    #/   # /  #  /  #  /  #  /  #  '.split('/'),
+ '!':'#/#/#/#/#/ /#'.split('/')
 }
-// Pixel ribbon, stepped bow, and a different monospace token on each box.
-function parcel(c,i){
- const [fill,edge,ribbon,ink,token]=[
-  ['#f35b48','#cb3428','#ffcf62','#fff','[]'],
-  ['#88dfea','#3ba8cb','#ed493b','#133348','{}'],
-  ['#ffcd65','#df8e1a','#eb4939','#813522','</>']
- ][i]
- c.save()
- const rect=(x,y,w,h,tone)=>{c.fillStyle=tone;c.fillRect(x,y,w,h)}
- rect(-15,-4,30,22,edge)
- rect(-15,-4,28,20,fill)
- rect(-17,-9,34,7,edge)
- rect(-17,-10,34,6,fill)
- rect(-17,-10,34,1.5,'#fff8')
- rect(-3,-10,6,6,ribbon)
- for(const side of [-1,1]){
-  c.save();c.scale(side,1)
-  rect(1,-14,3,4,ribbon);rect(4,-17,3,4,ribbon)
-  rect(6,-19,5,3,ribbon);rect(10,-17,3,5,ribbon)
-  rect(4,-13,7,3,ribbon)
-  c.restore()
- }
- rect(-2,-14,4,4,ribbon)
- char(c,token,-1,7,i===2?12:15,ink,1,700)
- c.restore()
-}
-function winterScene(canvas,w,h,density=1){
- const ctx=canvas?.getContext('2d')
- if(!ctx||!h||!w)return
- const ratio=Math.max(1,Math.min(3,density))
- const scale=Math.min(1.06,(h-14)/72,w/378)
- // Extra transparent space above the existing lane leaves the headline fixed.
- const sky=Math.ceil(Math.min(56,h*.6))
- canvas.width=Math.round(w*ratio);canvas.height=Math.round((h+sky)*ratio)
- if(canvas.style){canvas.style.top=-sky+'px';canvas.style.height=(h+sky)+'px'}
- const layers={body:paperCut(canvas,bodyLayer),cap:paperCut(canvas,capLayer)}
- const bound=w/2+280*scale
- const climb=p=>Math.min(48,h*.5)*smooth((p-.065)/.145)*(1-smooth((p-.37)/.155))
- const sway=t=>(6*Math.sin(1.08*t-.42)+10*Math.sin(.51*t))*scale
- const outward=(origin,p)=>origin-16*scale+(bound-origin+16*scale)*((p-.12)/.41)**2
- const releases=[.185,.27,.345].map((p,i)=>({p,draw:paperCut(canvas,c=>parcel(c,i))}))
- function gifts(t,flight){
-  releases.forEach(({p,draw},i)=>{
-   const dt=(flight-p)*2.9
-   // Hold the three tokens together for a beat before the leftmost one
-   // bursts, leaving a clear path for the sleigh's return.
-   const burst=flight*2.9-(1.88+i*.17)
-   if(dt<0||burst>.43)return
-   // Reconstruct the position at release so variable frame rates and resizing
-   // cannot detach a gift from the moving sleigh.
-   const birth=t-dt
-   const sx=w/2+outward(sway(birth),p)-27*scale
-   const sy=h*.5+(Math.sin(birth*2.15)*2.7-6*Math.sin(p*PI*3)+8)*scale-climb(p)
-   const ex=w/2+(i-1)*Math.min(118,w*.223)
-   const ey=h-22*scale
-   const fall=.5+.025*i,f=clamp(dt/fall),land=dt-fall
-   const hop=(start,duration,height)=>{
-    const a=clamp((land-start)/duration)
-    return 4*height*a*(1-a)
-   }
-   const x=sx+(ex-sx)*(1-(1-f)**1.55)
-   const y=sy+(ey-sy)*f*f-(46*f*(1-f)+hop(0,.22,10)+hop(.22,.145,3))*scale
-   const pop=smooth(burst/.16)
-   const size=scale*(.28+.72*smooth(dt/.115))*(1-pop)
-   const squish=.15*Math.max(0,1-Math.abs(land)/.06)
-   ctx.save()
-   ctx.translate(x,y+18*squish*scale)
-   ctx.rotate((i===1?-.23:.32)*Math.sin(PI*f)*(i===2?-1:1))
-   ctx.scale(size*(1+squish),size*(1-squish))
-   ctx.globalAlpha=1
-   if(size>0)draw(ctx)
-   ctx.restore()
-   if(burst<0)return
-   const k=clamp(burst/.43)
-   for(let j=0;j<7;j++){
-    const angle=PI*(1+j/6)
-    const radius=scale*(9+37*(1-(1-k)**2))
-    char(ctx,['+','*','.','*','+','*','.'][j],x+Math.cos(angle)*radius,
-     y+Math.sin(angle)*radius+scale*(7*k*k-9*k),13*scale,
-     ['#dd392b','#eb9c1b','#48b4d1'][(i+j)%3],1-smooth(k),600)
-   }
+function greeting(ctx,word,x,y,alpha){
+ const latin=word.length>2,cell=latin?3:2,space=latin?3:5
+ const rows=[...word].map(ch=>greetings[ch])
+ const width=rows.reduce((sum,g)=>sum+g[0].length*cell+space,-space)
+ let start=x-width/2
+ const top=y-rows[0].length*cell/2
+ ctx.save()
+ ctx.globalAlpha=alpha
+ const ink=ctx.createLinearGradient(0,top,0,top+rows[0].length*cell)
+ ink.addColorStop(0,'#55cada')
+ ink.addColorStop(1,'#249ebe')
+ ctx.fillStyle=ink
+ for(const glyph of rows){
+  glyph.forEach((row,i)=>{
+   for(const run of row.matchAll(/#+/g))ctx.fillRect(start+run.index*cell,top+i*cell,run[0].length*cell,cell+.16)
   })
+  start+=glyph[0].length*cell+space
  }
- const flakes=[[-.38,.27,'+',13],[-.273,.62,'.',17],[-.20,.15,'*',12],[-.095,.33,'.',13],[.132,.45,'+',12],[.19,.22,'*',14],[.302,.72,'+',13],[.42,.48,'.',16]]
- return (t,flight=-1,wink=0)=>{
-  const ease=x=>x*x*(3-2*x),sin=Math.sin
-  const rest=sway(t)
-  let dx=rest,speed=0,lift=0
-  if(flight>=0&&flight<1){
-   if(flight<.12){
-    dx-=16*scale*ease(flight/.12)
-   }else if(flight<.53){
-    const q=(flight-.12)/.41
-    dx=outward(rest,flight)
-    speed=q
-   }else{
-    const q=(flight-.53)/.47
-    dx=rest-(bound+rest)*(1-q)**2
-    speed=1-q
+ ctx.restore()
+}
+// The year uses hand-set pixel glyphs. Keep a hard edge at every display size.
+const digits={
+ 2:['0111110','1111111','1100011','0000011','0000111','0011110','0111000','1100000','1111111','1111111'],
+ 0:['0111110','1111111','1100011','1100011','1100011','1100011','1100011','1100011','1111111','0111110'],
+ 7:['1111111','1111111','0000011','0000111','0000110','0001100','0001100','0011000','0011000','0011000']
+}
+const ice=['#9aebef','#78dce7','#58cbdc','#48bfd8','#38aec9','#f0fcff']
+const honey=['#ffe49c','#ffda75','#ffbe4c','#ffa448','#ee8730','#fff7cf']
+function digit(c,symbol,x,y,warmth,opacity){
+ if(opacity<=0)return
+ const glyph=digits[symbol],unit=4
+ c.save()
+ c.translate(Math.round(x)-14,Math.round(y)-20)
+ c.globalAlpha=opacity
+ for(const [r,line] of glyph.entries()){
+  const edge=warmth*11-r
+  const tones=edge>=1?honey:ice
+  for(let k=0;k<line.length;k++){
+   if(line[k]==='0')continue
+   const left=k*unit,top=r*unit
+   const under=glyph[r+1]?.[k]!=='1'
+   c.fillStyle=edge>0&&edge<1?'#fff2bd':tones[Math.floor(r*.36)]
+   c.fillRect(left,top,unit+.18,unit+.15)
+   if(under){
+    c.fillStyle=tones[4]
+    c.fillRect(left,top+unit-1,unit+.14,2)
    }
-   lift=-6*sin(flight*PI*3)
+   if(r===0){
+    c.fillStyle=tones[5]
+    c.fillRect(left,top,unit,1)
+   }
   }
-  const cx=w/2+dx,cy=h*.5+(sin(t*2.15)*2.7+lift)*scale-climb(flight)
-  ctx.setTransform(ratio,0,0,ratio,0,sky*ratio)
-  ctx.clearRect(0,-sky,w,h+sky)
-  for(const [i,[x,y,mark,px]] of flakes.entries()){
-   if(w<610&&Math.abs(x)<.27)continue
-   const tone=i%3===0?'#78b9bd':'#e49a1b'
-   char(ctx,mark,w/2+x*Math.min(w,1230),y*h+sin(t*1.22+i)*4,px,tone,.36+.22*sin(t*1.9+i*2.72))
+ }
+ c.restore()
+}
+const gold='#ffaf37',cyan='#4bc5dc',peach='#ff947a'
+function spark(c,x,y,r,tint,alpha=1){
+ if(alpha<=0)return
+ c.fillStyle=tint;c.globalAlpha=alpha
+ const px=Math.max(.75,r/4)
+ c.fillRect(x-px/2,y-r,px,2*r)
+ c.fillRect(x-r,y-px/2,2*r,px)
+ if(r>3)c.fillRect(x-px*1.38,y-px*1.38,px*2.76,px*2.76)
+}
+function firework(c,x,y,radius,t,tint,phase,strength=1){
+ // Rays coast to a stop and curve downwards. No particle state or timers.
+ if(t<0||t>=1||strength<=0)return
+ const distance=1-(1-t)**3
+ const alpha=strength*smooth(t/.082)*(1-smooth((t-.52)/.48))
+ const rays=16
+ c.save();c.translate(x,y)
+ for(let i=0;i<rays;i++){
+  const a=PI*2*i/rays+phase
+  const dx=Math.cos(a),dy=Math.sin(a)
+  const length=radius*(i%2 ? .67 : 1)*(.92+.08*Math.sin(5*i+phase))
+  const color=i%5===2?(tint===cyan?gold:peach):tint
+  for(let n=0;n<5;n++){
+   const d=length*Math.max(0,distance-n*.112)
+   const drop=radius*.33*t*t*(1-n*.085)
+   const rx=Math.round(dx*d),ry=Math.round(dy*d+drop)
+   if(!n&&i%4===1){
+    spark(c,rx,ry,3.7,color,alpha)
+   }else{
+    const dot=n===0?3:n===1?2:1.45
+    c.globalAlpha=alpha*(1-n*.182)
+    c.fillStyle=color
+    c.fillRect(rx-dot/2,ry-dot/2,dot,dot)
+   }
   }
-  ctx.save()
+ }
+ spark(c,0,0,7-4*t,tint,alpha)
+ c.restore()
+}
+const celebrateFor=2.85
+function newYearScene(canvas,w,h,density=1,en=false,airAbove=Infinity){
+ const ctx=canvas?.getContext('2d')
+ if(!ctx||!w||!h)return
+ const ratio=Math.max(1,Math.min(3,density))
+ const unit=Math.min(1.12,h/81,w/424)
+ const headroom=Math.ceil(Math.min(72*unit,Math.max(0,airAbove-3)))
+ const extra=Math.ceil(7*unit)
+ const height=h+headroom+extra
+ const center=h*.54
+ const half=w/(2*unit)
+ const spread=Math.min(315,Math.max(156,half*.445))
+ // A short phone has less room between the navigation and the numbers.
+ const high=(headroom+center)/unit-4,low=(h+extra-center)/unit-4
+ const rise=Math.min(38,high*.34)
+ const jumpHeight=Math.min(24,high-31)
+ const radius=Math.min(68,half-spread-4,high-rise-2,(low+rise)/1.28,spread-124)
+ const size=Math.min(50,(half-spread)*.74,(spread-112)*.8,high-18,(low+11)/1.28)
+ const layers={body:paperCut(canvas,bodyLayer),outfit:paperCut(canvas,c=>headpiece(c,'crown'))}
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(height*ratio)
+ if(canvas.style){canvas.style.top=-headroom+'px';canvas.style.height=height+'px'}
+ const glints=[
+  [-1.64,-20,3,cyan],[-1.39,15,2,gold],[-1.21,-44,4,cyan],[-.79,2,4,gold],
+  [-.62,-30,2,cyan],[-.40,16,3,cyan],[.43,-24,4,gold],[.64,18,2,peach],
+  [.81,-38,3,cyan],[1.21,5,4,cyan],[1.43,-31,2,peach],[1.66,17,3,gold]
+ ]
+ return (t,age=Infinity,wink=0,hover=0,still=false)=>{
+  const {sin,cos}=Math
+  const party=age>=0&&age<celebrateFor
+  const reveal=party?smooth((age-.18)/.23)*(1-smooth((age-2.13)/.29)):0
+  const jump=party&&!still&&age<.725?sin(PI*clamp((age-.105)/.62)):0
+  const dip=party?sin(PI*clamp(age/.14))+.68*sin(PI*clamp((age-.7)/.16)):0
+  const end=party?sin(PI*clamp((age-2.24)/.41)):0
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  ctx.clearRect(0,0,w,height)
+  ctx.translate(w/2,headroom+center)
+  ctx.scale(unit,unit)
+
+  // Keep the fireworks in the upper margin, away from the headline.
+  for(const [i,[u,v,r,color]] of glints.entries()){
+   const x=u*spread
+   if(Math.abs(x)>half-7||Math.abs(x)<116+reveal*12||v-5 < -high)continue
+   const twinkle=.5+.5*sin(i*4.3+t*1.84)
+   spark(ctx,x,v+1.9*sin(t*1.27+i),r+twinkle,color,.2+.55*twinkle)
+  }
+  const space=Math.max(154,(spread+114)*.5)
+  for(const side of [-1,1]){
+   const s=side===-1
+   const at=s?-16:-11,ink=s?cyan:gold
+   const x=side*spread
+   if(!party||still||age<.15||age>2.27){
+    const beat=(t+(s?1.58:.54))%5.7
+    const ambient=still ? .32 : beat/2.8
+    const a=still||!party ? 1 : 1-smooth(age/.15)+smooth((age-2.27)/.58)
+    firework(ctx,x,at,size,ambient,ink,s ? .13 : .28,a)
+    spark(ctx,x,at,3.8+hover*2,ink,a*(.38+.15*cos(t*2+side)))
+   }
+   if(party&&!still){
+    const launch=(age-.13)/.41
+    if(launch>0&&launch<1){
+     for(let j=0;j<7;j++){
+      const q=clamp(launch-j*.053)
+      if(q===0)continue
+      const px=side*(16+(spread-16)*q)
+      const py=-16-(rise-16)*q-Math.min(29,(high-rise)*.72)*sin(PI*q)
+      spark(ctx,px,py,j?1.6:4.7,ink,1-j*.136)
+     }
+    }
+    firework(ctx,x,-rise,radius,(age-.5)/1.48,ink,.1*side)
+    firework(ctx,side*Math.min(half-37,spread*1.43),-6,33,(age-(s?1.07:1.27))/1.31,s?gold:cyan,.28)
+    firework(ctx,side*space,-Math.min(39,high-28),26,(age-(s?1.63:1.46))/1.19,s?peach:gold,.02)
+   }
+  }
+
+  // Switch the two pairs of numbers into a greeting without shifting the page.
+  for(const [i,x] of [-91,-54,54,91].entries()){
+   const phase=t*1.8+i*.76
+   const y=2+1.3*sin(phase)-hover*(i===1||i===2?3:1)-end*(i===1||i===2?6:3)
+   const factor=1-smooth(reveal*1.75)
+   const label='2027'[i]
+   digit(ctx,label,x,y+8*(1-factor),Math.max(hover,end),factor)
+  }
+  if(reveal>.3){
+   const frame=smooth((reveal-.3)/.7)
+   const words=en?['HAPPY','2027!']:['新年','快乐']
+   for(const [i,word] of words.entries())greeting(ctx,word,(i?1:-1)*(en?81:77),3-(1-frame)*7,frame)
+  }
+  const air=.5+.5*sin(2.1*t)
+  const lift=still?0:hover*3+air*3+jumpHeight*jump+5*end-3*dip
+  ctx.fillStyle='#8cdbe0';ctx.globalAlpha=.24-.14*jump
+  ctx.fillRect(-15+4*jump,29,30-8*jump,2)
   ctx.globalAlpha=1
-  ctx.translate(cx,cy)
-  ctx.scale(scale,scale)
-  ctx.rotate(.008*sin(t*1.6)-speed*.045)
-  sleigh(ctx,t,speed,wink,layers,Math.max(8,Math.min(20,(w*.5/scale-71)/10.8)))
+  ctx.save()
+  ctx.translate(0,6-lift)
+  ctx.rotate(.025*sin(t*2.05)-.09*hover+.14*jump)
+  ctx.scale(1.27+.14*dip-.066*jump,1.27-.15*dip+.07*jump)
+  drawSpirit(ctx,Math.max(logoBlink(t),wink,dip*.9),layers,.055*sin(t*2.28)-.18*jump,jump)
   ctx.restore()
-  if(flight>=0&&flight<1)gifts(t,flight)
-  return {x:cx,y:cy}
+  for(const side of [-1,1]){
+   const x=side*(126+hover*3+reveal*11)
+   spark(ctx,x,side*12-3,5+.9*sin(2*t+side)+hover*1.4,side===1?cyan:gold,.92)
+   spark(ctx,x+side*9,side*12-14,2,side===1?gold:cyan,.72)
+  }
  }
 }
 if(typeof document==='undefined'){
- if(typeof module!=='undefined')module.exports={lightField,winterScene,paintHolidayLogo,logoBlink,sprite,costumes}
+ if(typeof module!=='undefined')module.exports={lightField,newYearScene,paintHolidayLogo,logoBlink,sprite,costumes}
  return
 }
 const en=document.documentElement.lang==='en'
 const hero=document.querySelector('.hero')
 const canvas=hero?.querySelector('.daylight')
-const lane=hero?.querySelector('.winter')
+const lane=hero?.querySelector('.year-scene')
 const festive=lane?.querySelector('canvas')
 const mascot=lane?.querySelector('.send-light')
+const message=lane?.querySelector('[role=status]')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let light,holiday,layout='',visible=false,elapsed=0,last=0,id=0
-let fly=-Infinity,blink=-Infinity
+const fine=matchMedia('(hover: hover) and (pointer: fine)')
+const copyright=document.querySelector('.footer-bottom > span')
+const updateYear=()=>{
+ if(copyright)copyright.textContent='© '+new Date().getFullYear()+' LightX2V'
+}
+updateYear()
+let light,scene,layout='',visible=false,elapsed=0,last=0,id=0
+let started=-Infinity,blink=-Infinity,fade=0,pointed=false,focused=false,quietTimer
 const canMove=()=>!document.hidden&&!reduced.matches&&!document.querySelector('dialog[open]')
 const logo=setupLogo(document.querySelector('.site-header .brand-home,header .brand'))
-const active=()=>light&&visible&&canMove()
-const running=()=>((light&&visible)||logo?.enabled)&&canMove()
+const running=()=>((scene&&visible)||logo?.enabled)&&canMove()
+function finish(){
+ clearTimeout(quietTimer)
+ started=-Infinity
+ mascot?.removeAttribute('aria-busy')
+ if(message)message.textContent=''
+}
 function paint(){
- const t=elapsed/1000
- light?.(t)
- if(!holiday)return
- const trip=(elapsed-fly)/2900
+ const time=elapsed/1000
+ const age=(elapsed-started)/1000
  const wink=Math.max(0,1-Math.abs(elapsed-blink-105)/100)
- holiday(t,trip,wink)
- if(trip>=1&&mascot.hasAttribute('aria-busy'))mascot.removeAttribute('aria-busy')
+ if(age>=celebrateFor&&Number.isFinite(started))finish()
+ const still=reduced.matches
+ scene?.(still?0:time,still&&Number.isFinite(started)?1.3:age,still?0:wink,still?0:fade,still)
 }
 function sync(){
  if(running()){
@@ -561,56 +637,77 @@ function tick(now){
  if(!last||now-last>=32){
   const dt=last?Math.min(90,now-last):0
   last=now
-  // Share the animation clock, without repainting the hero below the fold.
-  if(light&&visible){elapsed+=dt;paint()}
+  if(scene&&visible){
+   elapsed+=dt
+   const target=(pointed||focused)&&!Number.isFinite(started)?1:0
+   fade+= (target-fade)*(1-Math.exp(-dt/75))
+   if(Math.abs(target-fade)<.005)fade=target
+   light?.(elapsed/1000)
+   paint()
+  }
   if(logo?.enabled)logo.step(dt)
  }
  id=requestAnimationFrame(tick)
 }
 function refresh(){
- if(reduced.matches)logo?.rest()
- if(!mascot){sync();return}
- mascot.hidden=!holiday||!light
- mascot.disabled=reduced.matches
- if(mascot.disabled&&elapsed-fly<2900){fly=-Infinity;blink=-Infinity;paint()}
+ if(reduced.matches){logo?.rest();light?.(0)}
+ finish()
+ fade=0
+ paint()
  sync()
 }
 function size(){
  const box=hero.getBoundingClientRect(),rect=lane.getBoundingClientRect()
  const width=Math.round(box.width),height=Math.round(box.height)
  const density=window.devicePixelRatio||1
- const shape=[width,height,rect.width,rect.height,density].join('/')
+ const airAbove=Math.round(rect.top-box.top)
+ const shape=[width,height,rect.width,rect.height,density,airAbove].join('/')
  if(!width||!height||layout===shape)return
  layout=shape
  light=lightField(canvas,width,height)
- holiday=winterScene(festive,rect.width,rect.height,density)
+ scene=newYearScene(festive,rect.width,rect.height,density,en,airAbove)
  canvas.hidden=!light
+ mascot.hidden=!scene
+ lane.classList.toggle('ready',!!scene)
+ light?.(elapsed/1000)
  paint()
- refresh()
+ sync()
 }
 reduced.addEventListener('change',refresh)
-document.addEventListener('visibilitychange',sync)
-window.addEventListener('pageshow',sync)
+document.addEventListener('visibilitychange',()=>{updateYear();sync()})
+window.addEventListener('pageshow',()=>{updateYear();sync()})
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(id);id=last=0})
 document.querySelectorAll('dialog').forEach(dialog=>{
  dialog.addEventListener('close',sync)
  dialog.addEventListener('toggle',sync)
 })
-// The history page shares the same mark but has no landing-page hero.
 if(!canvas||!festive||!mascot)return
-mascot.title=en?'Send Xiaoguang flying and drop code gifts':'让小光乘雪橇飞一圈，撒下代码礼盒'
-mascot.setAttribute('aria-label',mascot.title)
-mascot.addEventListener('pointerenter',()=>{
- if(active()&&elapsed-fly>3100&&elapsed-blink>1200)blink=elapsed
+mascot.addEventListener('pointerenter',e=>{
+ if(e.pointerType==='touch'||!fine.matches)return
+ pointed=true
+ if(elapsed-blink>650)blink=elapsed
 })
+mascot.addEventListener('pointerleave',()=>{pointed=false})
+mascot.addEventListener('pointercancel',()=>{pointed=false})
+mascot.addEventListener('focus',()=>{focused=mascot.matches(':focus-visible')})
+mascot.addEventListener('blur',()=>{focused=false})
 mascot.addEventListener('click',()=>{
- if(!active()||elapsed-fly<2900)return
+ if(!scene||Number.isFinite(started))return
+ started=elapsed
  mascot.setAttribute('aria-busy','true')
- blink=fly=elapsed
+ if(message)message.textContent=en?'Happy New Year!':'2027，新年快乐！'
+ if(reduced.matches){
+  paint()
+  quietTimer=setTimeout(()=>{finish();paint()},celebrateFor*1000)
+ }else sync()
 })
 const observer=new ResizeObserver(size)
 observer.observe(hero);observer.observe(lane)
 window.addEventListener('resize',size,{passive:true})
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(hero)
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting
+ if(!visible){pointed=false;fade=0;finish();paint()}
+ sync()
+}).observe(hero)
 size()
 })()
